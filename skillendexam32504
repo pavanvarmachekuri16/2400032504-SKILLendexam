@@ -1,0 +1,42 @@
+import { useEffect, useState } from "react";
+
+export default function Students() {
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    fetch("https://reqres.in/api/users?page=1")
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to fetch");
+        return res.json();
+      })
+      .then((json) => setData(json.data))
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <p>Loading...</p>;
+  if (error) return <p style={{ color: "red" }}>Error: {error}</p>;
+
+  return (
+    <table border="1" cellPadding="10">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Email</th>
+        </tr>
+      </thead>
+      <tbody>
+        {data.map((s) => (
+          <tr key={s.id}>
+            <td>{s.id}</td>
+            <td>{s.first_name} {s.last_name}</td>
+            <td>{s.email}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
